@@ -1,6 +1,5 @@
 import { Stomp } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
-
+import SockJS from 'sockjs-client/dist/sockjs'; // <--- CORRECTION DU CHEMIN
 const WEBSOCKET_URL = 'http://localhost:8080/ws'; // URL configurée dans Spring Boot
 
 let stompClient = null;

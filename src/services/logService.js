@@ -14,11 +14,10 @@ export const fetchAllLogs = async () => {
 };
 
 /**
- * Récupère seulement les alertes existantes (si on veut les séparer du flux principal).
+ * Récupère seulement les alertes existantes.
  */
 export const fetchAlerts = async () => {
     try {
-        // Endpoint créé dans le LogController mis à jour
         const response = await api.get('/logs/alerts'); 
         return response.data;
     } catch (error) {

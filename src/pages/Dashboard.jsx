@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Container, Row, Col, Card, Badge } from 'react-bootstrap';
 import LogsTable from '../components/LogsTable';
 import AlertsBoard from '../components/AlertsBoard';
 import NetworkMap from '../components/NetworkMap';
-import ChartComponent from '../components/Charts'; // <--- NOUVEAU
+import ChartComponent from '../components/Charts';
 import { fetchAllLogs } from '../services/logService';
 import { connectWebSocket, disconnectWebSocket } from '../services/websocket';
 import { AiOutlineDashboard } from 'react-icons/ai';
@@ -12,76 +12,67 @@ const Dashboard = () => {
     const [logs, setLogs] = useState([]);
     const [alerts, setAlerts] = useState([]);
     const [status, setStatus] = useState('Chargement...');
-    const [metrics, setMetrics] = useState({ nfCounts: {}, severityCounts: { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 } }); // <--- NOUVEL ÉTAT
 
-    // --- LOGIQUE D'AGRÉGATION DE DONNÉES ---
-    const updateMetrics = useCallback((currentLogs, currentAlerts) => {
+    // --- CORRECTION : Calcul des métriques avec useMemo ---
+    // Au lieu de calculer les métriques dans le state (ce qui est lourd et source d'erreurs),
+    // on les calcule à la volée quand les logs/alertes changent.
+    const metrics = useMemo(() => {
         const nfCounts = {};
         const severityCounts = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
-        
-        // Comptage des logs par NF
-        currentLogs.forEach(log => {
-            const nfName = log.nfName.toUpperCase();
+
+        logs.forEach(log => {
+            const nfName = log.nfName ? log.nfName.toUpperCase() : 'UNKNOWN';
             nfCounts[nfName] = (nfCounts[nfName] || 0) + 1;
         });
 
-        // Comptage des alertes par Sévérité
-        currentAlerts.forEach(alert => {
-            const severity = alert.severity.toUpperCase();
-            severityCounts[severity] = (severityCounts[severity] || 0) + 1;
+        alerts.forEach(alert => {
+            const severity = alert.severity ? alert.severity.toUpperCase() : 'LOW';
+            if (severityCounts[severity] !== undefined) {
+                severityCounts[severity]++;
+            }
         });
 
-        setMetrics({ nfCounts, severityCounts });
-    }, []);
-    // ----------------------------------------
+        return { nfCounts, severityCounts };
+    }, [logs, alerts]);
 
-    // Fonction de rappel pour recevoir les nouveaux logs via WebSocket
-    const handleLogReceived = useCallback((newLog) => {
-        setLogs(prevLogs => {
-            const updatedLogs = [...prevLogs, newLog];
-            // Mise à jour des métriques dès qu'un nouveau log arrive
-            updateMetrics(updatedLogs, alerts); 
-            return updatedLogs;
-        });
-    }, [alerts, updateMetrics]);
-
-    // Fonction de rappel pour recevoir les nouvelles alertes via WebSocket
-    const handleAlertReceived = useCallback((newAlert) => {
-        setAlerts(prevAlerts => {
-            const updatedAlerts = [newAlert, ...prevLogs]; // Ajout en tête de liste
-            // Mise à jour des métriques
-            updateMetrics(logs, updatedAlerts);
-            return updatedAlerts;
-        });
-    }, [logs, updateMetrics]);
-
-    // Initialisation des données et du WebSocket
+    // Initialisation
     useEffect(() => {
         const loadInitialData = async () => {
             try {
                 const initialLogs = await fetchAllLogs();
-                setLogs(initialLogs);
-                
+                // S'assurer que c'est un tableau
+                const safeLogs = Array.isArray(initialLogs) ? initialLogs : [];
+                setLogs(safeLogs);
+
                 // Filtrer les alertes initiales
-                const initialAlerts = initialLogs.filter(log => log.isAlert).reverse();
+                const initialAlerts = safeLogs.filter(log => log.isAlert).reverse();
                 setAlerts(initialAlerts);
-                
-                // Calcul initial des métriques
-                updateMetrics(initialLogs, initialAlerts); 
-                
+
                 setStatus('Connecté');
             } catch (error) {
+                console.error(error);
                 setStatus('Erreur API');
             }
         };
 
         loadInitialData();
+
+        // Callbacks WebSocket simplifiés
+        const handleLogReceived = (newLog) => {
+            setLogs(prevLogs => [...prevLogs, newLog]);
+        };
+
+        const handleAlertReceived = (newAlert) => {
+            setAlerts(prevAlerts => [newAlert, ...prevAlerts]);
+        };
+
+        // Connexion WebSocket
         connectWebSocket(handleLogReceived, handleAlertReceived);
 
         return () => {
             disconnectWebSocket();
         };
-    }, [handleLogReceived, handleAlertReceived, updateMetrics]);
+    }, []); // Le tableau vide [] assure que cela ne s'exécute qu'une seule fois au montage
 
     return (
         <Container fluid>
@@ -96,24 +87,24 @@ const Dashboard = () => {
                         <Card.Body>
                             <p>Backend Status: <Badge bg={status === 'Connecté' ? 'success' : 'danger'}>{status}</Badge></p>
                             <p>Logs Totaux: <strong>{logs.length}</strong></p>
-                            <p>Alertes Critiques: <strong>{metrics.severityCounts.CRITICAL || 0}</strong></p> 
+                            <p>Alertes Critiques: <strong>{metrics.severityCounts.CRITICAL || 0}</strong></p>
                         </Card.Body>
                     </Card>
                 </Col>
-                
+
                 {/* Tableau des Alertes LIVE */}
                 <Col lg={8} className="mb-4">
                     <AlertsBoard alerts={alerts} />
                 </Col>
             </Row>
-            
-            {/* GRAPHIQUES (NOUVEAU) */}
-            <ChartComponent data={metrics} /> 
+
+            {/* GRAPHIQUES */}
+            <ChartComponent data={metrics} />
 
             {/* Carte du Réseau (NetworkMap) */}
             <Row className="mb-4">
                 <Col md={12}>
-                    <NetworkMap /> 
+                    <NetworkMap />
                 </Col>
             </Row>
 
