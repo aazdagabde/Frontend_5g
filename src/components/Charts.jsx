@@ -1,71 +1,108 @@
 import React from 'react';
 import { Card, Col, Row } from 'react-bootstrap';
-// Import des composants et enregistrement des éléments Chart.js
-import { Bar } from 'react-chartjs-2';
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
+import { Bar, Doughnut } from 'react-chartjs-2';
+// IMPORTANT : Import corrigé ici (pas de 'Defaults')
+import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend } from 'chart.js';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Title, Tooltip, Legend);
+ChartJS.defaults.color = '#94a3b8';
+ChartJS.defaults.borderColor = 'rgba(255, 255, 255, 0.05)';
 
 const ChartComponent = ({ data }) => {
-    // Configuration pour le graphique des Logs par NF
+    
+    // Configuration Bar Chart
     const nfData = {
-        labels: Object.keys(data.nfCounts),
+        labels: Object.keys(data.nfCounts).length > 0 ? Object.keys(data.nfCounts) : ['No Data'],
         datasets: [
             {
-                label: 'Logs reçus',
-                data: Object.values(data.nfCounts),
-                backgroundColor: 'rgba(54, 162, 235, 0.6)', // Bleu
-                borderColor: 'rgba(54, 162, 235, 1)',
+                label: 'Events',
+                data: Object.values(data.nfCounts).length > 0 ? Object.values(data.nfCounts) : [0],
+                backgroundColor: 'rgba(0, 255, 163, 0.8)',
+                borderColor: '#00ffa3',
                 borderWidth: 1,
+                borderRadius: 4,
+                hoverBackgroundColor: '#ffffff',
+                barPercentage: 0.5,
+                maxBarThickness: 50, // Empêche les barres géantes
             },
         ],
     };
 
-    // Configuration pour le graphique des Alertes par Sévérité
-    const severityData = {
-        labels: Object.keys(data.severityCounts),
-        datasets: [
-            {
-                label: 'Nombre d\'Alertes',
-                data: Object.values(data.severityCounts),
-                // Couleurs basées sur la sévérité (CRITICAL, HIGH, MEDIUM, LOW)
-                backgroundColor: ['#dc3545', '#ffc107', '#0dcaf0', '#6c757d'], 
-                borderColor: ['#dc3545', '#ffc107', '#0dcaf0', '#6c757d'],
-                borderWidth: 1,
-            },
-        ],
-    };
-
-    const options = {
+    const barOptions = {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
-            legend: {
-                position: 'top',
-            },
-            title: {
-                display: false,
-            },
+            legend: { display: false },
         },
+        scales: {
+            x: { grid: { display: false } },
+            y: { 
+                grid: { color: 'rgba(255,255,255,0.05)' },
+                beginAtZero: true 
+            }
+        }
+    };
+
+    // Configuration Doughnut
+    const severityData = {
+        labels: ['Critical', 'High', 'Medium', 'Low'],
+        datasets: [
+            {
+                data: [
+                    data.severityCounts.CRITICAL || 0,
+                    data.severityCounts.HIGH || 0,
+                    data.severityCounts.MEDIUM || 0,
+                    data.severityCounts.LOW || 0
+                ],
+                backgroundColor: ['#ff2a6d', '#ffc107', '#00d4ff', '#1e293b'],
+                borderColor: '#0d1522', // Couleur du fond pour couper les segments
+                borderWidth: 5,
+                hoverOffset: 4
+            },
+        ],
+    };
+
+    const doughnutOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '75%', 
+        plugins: {
+            legend: { 
+                position: 'right', 
+                labels: { 
+                    usePointStyle: true, 
+                    boxWidth: 8,
+                    padding: 20,
+                    color: '#fff'
+                } 
+            }
+        }
     };
 
     return (
-        <Row className="mb-4">
-            {/* Logs par NF */}
-            <Col md={6} className="mb-4">
-                <Card className="shadow-sm h-100">
-                    <Card.Header className="fw-bold">Distribution des Logs par Fonction Réseau (NF)</Card.Header>
-                    <Card.Body>
-                        <Bar options={options} data={nfData} />
+        <Row className="g-4 mb-4">
+            <Col lg={8} md={12}>
+                <Card className="h-100 shadow-sm">
+                    <Card.Header>Traffic Flow (Network Functions)</Card.Header>
+                    <Card.Body style={{ height: '350px', padding: '20px' }}>
+                        <Bar options={barOptions} data={nfData} />
                     </Card.Body>
                 </Card>
             </Col>
 
-            {/* Alertes par Sévérité */}
-            <Col md={6} className="mb-4">
-                <Card className="shadow-sm h-100">
-                    <Card.Header className="fw-bold">Distribution des Alertes par Sévérité</Card.Header>
-                    <Card.Body>
-                        <Bar options={options} data={severityData} />
+            <Col lg={4} md={12}>
+                <Card className="h-100 shadow-sm">
+                    <Card.Header>Threat Severity</Card.Header>
+                    <Card.Body style={{ height: '350px', position: 'relative', padding: '20px' }}>
+                        <Doughnut options={doughnutOptions} data={severityData} />
+                        <div style={{
+                            position: 'absolute', top: '50%', left: '35%', transform: 'translate(-50%, -50%)',
+                            textAlign: 'center', pointerEvents: 'none'
+                        }}>
+                            <div className="text-white fw-bold fs-2" style={{fontFamily: 'Rajdhani'}}>
+                                {Object.values(data.severityCounts).reduce((a, b) => a + b, 0)}
+                            </div>
+                        </div>
                     </Card.Body>
                 </Card>
             </Col>
