@@ -4,6 +4,7 @@ import LogsTable from '../components/LogsTable';
 import AlertsBoard from '../components/AlertsBoard';
 import NetworkMap from '../components/NetworkMap';
 import ChartComponent from '../components/Charts';
+import GrafanaChart from '../components/GrafanaChart'; // <--- Composant Grafana
 import { fetchAllLogs } from '../services/logService';
 import { connectWebSocket, disconnectWebSocket } from '../services/websocket';
 
@@ -80,7 +81,9 @@ const Dashboard = () => {
     }, []);
 
     return (
-        <Container fluid className="px-4 py-4">
+        // ID "overview" pour le scroll vers le haut
+        <Container fluid className="px-4 py-4" id="overview">
+            
             {/* KPI ROW */}
             <Row className="g-4 mb-4">
                 <Col xl={3} md={6}>
@@ -128,21 +131,31 @@ const Dashboard = () => {
                 </Col>
             </Row>
 
-            {/* GRAPHIQUES */}
+            {/* GRAPHIQUES INTERNES + GRAFANA */}
             <ChartComponent data={metrics} />
-
-            {/* ALERTES ET LOGS */}
-            <Row className="g-4 mt-2">
-                <Col lg={4} className="d-flex flex-column">
-                    <AlertsBoard alerts={alerts} />
-                </Col>
-                <Col lg={8} className="d-flex flex-column">
-                    <LogsTable logs={logs} />
+            
+            <Row className="mb-4">
+                <Col xs={12}>
+                    <GrafanaChart />
                 </Col>
             </Row>
+
+            {/* ALERTES ET LOGS */}
+            {/* ID "threats" pour le scroll depuis la navbar + Marge pour ne pas être caché */}
+            <div id="threats" style={{ scrollMarginTop: '100px' }}>
+                <Row className="g-4 mt-2">
+                    <Col lg={4} className="d-flex flex-column">
+                        <AlertsBoard alerts={alerts} />
+                    </Col>
+                    <Col lg={8} className="d-flex flex-column">
+                        <LogsTable logs={logs} />
+                    </Col>
+                </Row>
+            </div>
             
             {/* Carte Réseau */}
-            <Row className="mt-4">
+            {/* ID "network-map" pour le scroll depuis la navbar */}
+            <Row className="mt-4" id="network-map" style={{ scrollMarginTop: '100px' }}>
                  <Col xs={12}>
                     <NetworkMap />
                  </Col>

@@ -1,14 +1,58 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navbar, Container, Nav } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
 import { BsShieldLockFill } from 'react-icons/bs';
 import { RiSignalTowerFill } from "react-icons/ri";
 
 const AppNavbar = () => {
+    const [activeSection, setActiveSection] = useState('overview');
+
+    // Fonction pour scroller en douceur vers une section
+    const scrollToSection = (sectionId) => {
+        const element = document.getElementById(sectionId);
+        if (element) {
+            setActiveSection(sectionId); // Met à jour l'état actif immédiatement
+            element.scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    };
+
+    // (Optionnel) Détecter le scroll pour mettre à jour le lien actif automatiquement
+    useEffect(() => {
+        const handleScroll = () => {
+            const sections = ['overview', 'threats', 'network-map'];
+            const scrollPosition = window.scrollY + 150; // Offset pour la détection
+
+            for (const section of sections) {
+                const element = document.getElementById(section);
+                if (element && element.offsetTop <= scrollPosition) {
+                    setActiveSection(section);
+                }
+            }
+        };
+
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    // Styles pour les liens (Actif vs Inactif)
+    const getLinkStyle = (section) => {
+        const isActive = activeSection === section;
+        return isActive 
+            ? "nav-link active text-white fw-bold border-bottom border-2 border-info mx-2" 
+            : "nav-link text-muted mx-2";
+    };
+
     return (
         <Navbar expand="lg" variant="dark" className="py-3 mb-4 sticky-top">
             <Container fluid className="px-4">
-                <Navbar.Brand as={Link} to="/" className="d-flex align-items-center">
+                {/* LOGO (Clic ramène en haut) */}
+                <Navbar.Brand 
+                    href="#overview" 
+                    onClick={(e) => { e.preventDefault(); scrollToSection('overview'); }}
+                    className="d-flex align-items-center"
+                >
                     <div className="d-flex align-items-center justify-content-center me-3" 
                          style={{ 
                              width: '40px', height: '40px', 
@@ -31,10 +75,29 @@ const AppNavbar = () => {
                 <Navbar.Toggle aria-controls="basic-navbar-nav" />
                 <Navbar.Collapse id="basic-navbar-nav">
                     <Nav className="me-auto ms-4">
-                        <Nav.Link as={Link} to="/" className="active text-white fw-bold border-bottom border-2 border-info">Dashboard</Nav.Link>
-                        <Nav.Link as={Link} to="/" className="text-muted mx-3">Threat Intelligence</Nav.Link>
-                        <Nav.Link as={Link} to="/" className="text-muted">Network Map</Nav.Link>
+                        <Nav.Link 
+                            className={getLinkStyle('overview')}
+                            onClick={() => scrollToSection('overview')}
+                        >
+                            Dashboard
+                        </Nav.Link>
+                        
+                        <Nav.Link 
+                            className={getLinkStyle('threats')}
+                            onClick={() => scrollToSection('threats')}
+                        >
+                            Threat Intelligence
+                        </Nav.Link>
+                        
+                        <Nav.Link 
+                            className={getLinkStyle('network-map')}
+                            onClick={() => scrollToSection('network-map')}
+                        >
+                            Network Map
+                        </Nav.Link>
                     </Nav>
+
+                    {/* Indicateur Backend */}
                     <Nav className="align-items-center">
                         <div className="d-flex align-items-center border border-secondary rounded-pill px-3 py-1 bg-dark">
                             <RiSignalTowerFill className="text-success me-2" />
