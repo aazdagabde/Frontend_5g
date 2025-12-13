@@ -1,68 +1,120 @@
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+  /* Palette Sentinel Nexus */
+  --bg-dark: #02040a;         
+  --bg-card: #0d1522;         
+  
+  --primary-neon: #00ffa3;    
+  --secondary-neon: #00d4ff;  
+  --danger-neon: #ff2a6d;     
+  
+  --text-main: #ffffff;       
+  --text-sub: #94a3b8;        
+  
+  --font-heading: 'Rajdhani', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
 body {
-  margin: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: 'Inter', system-ui, sans-serif;
+  background-image: 
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
   min-height: 100vh;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+/* --- OVERRIDE BOOTSTRAP --- */
+
+.text-muted {
+  color: var(--text-sub) !important;
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+.card {
+  background-color: rgba(13, 21, 34, 0.9) !important; 
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(5px);
+  border-radius: 12px;
+  color: var(--text-main);
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+.card-header {
+  background-color: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-size: 1rem;
+  padding: 1rem 1.5rem;
+  color: var(--secondary-neon) !important;
+}
+
+/* Typography */
+h1, h2, h3, .h1, .h2, .h3, .display-4, .fs-1, .fs-2, .fs-3 {
+  font-family: var(--font-heading);
+  color: white !important;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+/* --- FIX TABLE BOOTSTRAP (Correction du fond blanc) --- */
+.table {
+  --bs-table-bg: transparent !important; /* Enlève le fond blanc par défaut */
+  --bs-table-color: var(--text-main) !important;
+  color: var(--text-main) !important;
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Cible spécifiquement les cellules pour forcer la transparence */
+.table > :not(caption) > * > * {
+    background-color: transparent !important;
+    color: var(--text-main) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.table thead th {
+  background-color: rgba(0, 212, 255, 0.05) !important;
+  color: var(--secondary-neon) !important;
+  border-bottom: 2px solid rgba(0, 212, 255, 0.2);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+/* Effet Hover sur les lignes */
+.table-hover > tbody > tr:hover > * {
+  background-color: rgba(0, 255, 163, 0.05) !important;
+  color: white !important;
+  box-shadow: inset 2px 0 0 var(--primary-neon); /* Petite barre verte à gauche */
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-dark); 
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b; 
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--secondary-neon); 
+}
+
+/* Navbar */
+.navbar {
+  background-color: rgba(5, 10, 16, 0.9) !important;
+  backdrop-filter: blur(15px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Badges */
+.badge {
+  font-family: var(--font-mono);
+  padding: 0.5em 0.8em;
+  letter-spacing: 0.5px;
 }

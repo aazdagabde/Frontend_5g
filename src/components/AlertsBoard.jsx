@@ -1,53 +1,68 @@
 import React from 'react';
 import { Card, ListGroup, Badge } from 'react-bootstrap';
-import { AiOutlineWarning, AiOutlineCheckCircle } from 'react-icons/ai';
+import { AiOutlineWarning, AiFillSafetyCertificate } from 'react-icons/ai';
+import { FiActivity } from "react-icons/fi";
 
-const getSeverityVariant = (severity) => {
-    if (!severity) return 'secondary';
+const getSeverityStyles = (severity) => {
+    if (!severity) return { bg: 'secondary', label: 'UNKNOWN' };
     switch (severity.toUpperCase()) {
-        case 'CRITICAL': return 'danger';
-        case 'HIGH': return 'warning';
-        case 'MEDIUM': return 'info';
-        default: return 'secondary';
+        case 'CRITICAL': return { bg: 'danger', label: 'CRITICAL' };
+        case 'HIGH': return { bg: 'warning', label: 'HIGH' };
+        case 'MEDIUM': return { bg: 'info', label: 'MEDIUM' };
+        default: return { bg: 'secondary', label: 'LOW' };
     }
 };
 
 const AlertsBoard = ({ alerts }) => {
     return (
-        <Card className="shadow-sm border-danger h-100">
-            <Card.Header className="bg-danger text-white fw-bold">
-                <AiOutlineWarning className="me-2" /> ALERTES DE SÉCURITÉ (Live)
+        <Card className="h-100 border-0 shadow-sm">
+            <Card.Header className="d-flex justify-content-between align-items-center">
+                <span><AiOutlineWarning className="me-2 mb-1" /> Active Threats</span>
+                <Badge bg="dark" className="text-danger border border-danger">{alerts.length} DETECTED</Badge>
             </Card.Header>
-            <Card.Body style={{ height: '300px', overflowY: 'auto' }}>
+            <Card.Body className="p-0" style={{ height: '350px', overflowY: 'auto' }}>
                 {alerts.length === 0 ? (
-                    <div className="text-center text-muted p-4">
-                        <AiOutlineCheckCircle size={30} className="mb-2"/>
-                        <p>Aucune alerte critique en cours.</p>
+                    <div className="d-flex flex-column align-items-center justify-content-center h-100 text-muted">
+                        <AiFillSafetyCertificate size={50} className="mb-3 text-success opacity-50"/>
+                        <p style={{ fontFamily: 'JetBrains Mono' }}>SYSTEM SECURE</p>
                     </div>
                 ) : (
                     <ListGroup variant="flush">
                         {alerts.map((alert, index) => {
-                            // 1. ASTUCE : On récupère les valeurs, qu'elles soient en snake_case ou camelCase
-                            const name = alert.nfName || alert.nf_name || 'Inconnu';
-                            const type = alert.alertType || alert.alert_type || alert.eventType || 'Alerte';
-                            const severity = alert.severity || 'CRITICAL'; // Force CRITICAL si manquant
+                            // --- CORRECTION MAJEURE ICI ---
+                            // On vérifie snake_case (backend standard) et camelCase (JS standard)
+                            const name = alert.nfName || alert.nf_name || alert.target || 'System';
+                            const type = alert.alertType || alert.alert_type || alert.type || 'Security Incident';
+                            const severityInfo = getSeverityStyles(alert.severity);
 
                             return (
                                 <ListGroup.Item 
-                                    key={alert.id || index} 
-                                    className={`d-flex justify-content-between align-items-start list-group-item-${getSeverityVariant(severity)}`}
+                                    key={index} 
+                                    className="d-flex justify-content-between align-items-center bg-transparent border-bottom border-dark py-3 px-4"
+                                    style={{ borderBottomColor: 'rgba(255,255,255,0.05)' }}
                                 >
-                                    <div className="me-auto">
-                                        <div className="fw-bold">
-                                            {type} sur {name.toUpperCase()}
+                                    <div className="d-flex align-items-center">
+                                        <div className={`me-3 rounded-circle bg-${severityInfo.bg} bg-opacity-10 p-2 d-flex`}>
+                                            <FiActivity className={`text-${severityInfo.bg}`} size={18} />
                                         </div>
-                                        <small className="text-muted">
-                                            {alert.timestamp ? new Date(alert.timestamp).toLocaleTimeString() : '--:--'}
+                                        <div>
+                                            <div className="fw-bold text-white mb-1" style={{fontFamily: 'Rajdhani', fontSize: '1.1rem'}}>
+                                                {type.toUpperCase()} {/* Affiche le type d'attaque (ex: SYN FLOOD) */}
+                                            </div>
+                                            <div className="text-muted small" style={{fontFamily: 'JetBrains Mono', fontSize: '0.75rem'}}>
+                                                TARGET: <span className="text-info">{name.toUpperCase()}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="text-end">
+                                        <Badge bg={severityInfo.bg} className="mb-1 d-block">
+                                            {severityInfo.label}
+                                        </Badge>
+                                        <small className="text-muted" style={{fontSize: '0.7rem'}}>
+                                            {alert.timestamp ? new Date(alert.timestamp).toLocaleTimeString() : 'NOW'}
                                         </small>
                                     </div>
-                                    <Badge bg={getSeverityVariant(severity)} pill>
-                                        {severity}
-                                    </Badge>
                                 </ListGroup.Item>
                             );
                         })}
